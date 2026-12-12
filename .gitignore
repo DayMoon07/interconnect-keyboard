@@ -1,0 +1,16 @@
+# Local secrets & user settings (NEVER commit Bark key!)
+config.json
+
+# Virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Runtime profiles, shortcuts & downloaded binaries
+.edge-panel-profile/
+*.lnk
+cloudflared.exe
+*.part
+promo/

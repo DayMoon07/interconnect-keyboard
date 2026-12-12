@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="互联键盘" />
+  <meta name="theme-color" content="#f5f6f9" id="metaThemeColor" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/icon.png" />
+  <title>互联键盘</title>
+  <style>
+    :root {
+      /* Quiet architectural light canvas so true crystal Liquid Glass shines */
+      --bg: #f5f6f9;
+      --bg-grad: radial-gradient(120% 85% at 18% 8%, #eef3fb 0%, #f5f6f9 48%, #f1f3f7 100%);
+      --refract-glow-1: rgba(202, 222, 248, 0.34);
+      --refract-glow-2: rgba(226, 232, 245, 0.38);
+
+      /* True Apple Liquid Glass — ultra-sheer transparency + razor optical rim */
+      --lg-fill: linear-gradient(
+        160deg,
+        rgba(255, 255, 255, 0.34) 0%,
+        rgba(255, 255, 255, 0.14) 48%,
+        rgba(255, 255, 255, 0.24) 100%
+      );
+      --lg-fill-active: linear-gradient(
+        160deg,
+        rgba(218, 235, 255, 0.44) 0%,
+        rgba(198, 224, 255, 0.20) 52%,
+        rgba(222, 238, 255, 0.32) 100%
+      );
+      --lg-rim: rgba(255, 255, 255, 0.88);
+      --lg-edge: rgba(15, 23, 42, 0.065);
+      --lg-shadow:
+        0 8px 28px rgba(15, 23, 42, 0.055),
+        0 1px 3px rgba(15, 23, 42, 0.035),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.95),
+        inset 0 -1px 1px rgba(15, 23, 42, 0.045),
+        inset 1px 0 1px rgba(255, 255, 255, 0.55),
+        inset -1px 0 1px rgba(255, 255, 255, 0.35);
+      --lg-pill-shadow:
+        0 4px 16px rgba(15, 23, 42, 0.055),
+        0 1px 2px rgba(15, 23, 42, 0.035),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.96),
+        inset 0 -0.8px 1px rgba(15, 23, 42, 0.05),
+        inset 0.8px 0 0.8px rgba(255, 255, 255, 0.5);
+      --lg-pill-shadow-active:
+        0 6px 18px rgba(110, 162, 228, 0.14),
+        0 1px 2px rgba(15, 23, 42, 0.03),
+        inset 0 1px 0.8px rgba(255, 255, 255, 0.98),
+        inset 0 -0.8px 1.2px rgba(100, 155, 225, 0.16),
+        inset 0.8px 0 0.8px rgba(255, 255, 255, 0.65);
+
+      --text: #161922;
+      --muted: #768094;
+      --placeholder: #9ca5b7;
+      /* Very soft, pale ice-blue */
+      --accent: #5b97e2;
+      --accent-text: #4580c9;
+      --accent-focus-ring: rgba(110, 165, 235, 0.22);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.11);
+      --vvh: 100dvh;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0a0b0f;
+      --bg-grad: radial-gradient(120% 85% at 18% 8%, #131826 0%, #0a0b0f 52%, #0c0e14 100%);
+      --refract-glow-1: rgba(92, 138, 212, 0.14);
+      --refract-glow-2: rgba(130, 146, 196, 0.10);
+
+      /* True Apple Liquid Glass (Dark) — whisper-thin crystal smoke */
+      --lg-fill: linear-gradient(
+        160deg,
+        rgba(255, 255, 255, 0.075) 0%,
+        rgba(255, 255, 255, 0.022) 50%,
+        rgba(255, 255, 255, 0.05) 100%
+      );
+      --lg-fill-active: linear-gradient(
+        160deg,
+        rgba(135, 184, 248, 0.17) 0%,
+        rgba(115, 168, 240, 0.065) 52%,
+        rgba(145, 192, 252, 0.12) 100%
+      );
+      --lg-rim: rgba(255, 255, 255, 0.18);
+      --lg-edge: rgba(255, 255, 255, 0.11);
+      --lg-shadow:
+        0 14px 36px rgba(0, 0, 0, 0.42),
+        0 2px 8px rgba(0, 0, 0, 0.24),
+        inset 0 1px 0.6px rgba(255, 255, 255, 0.24),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.045),
+        inset 0.8px 0 0.8px rgba(255, 255, 255, 0.10);
+      --lg-pill-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.34),
+        0 1px 3px rgba(0, 0, 0, 0.22),
+        inset 0 1px 0.6px rgba(255, 255, 255, 0.25),
+        inset 0 -0.8px 1px rgba(255, 255, 255, 0.045);
+      --lg-pill-shadow-active:
+        0 8px 22px rgba(72, 132, 215, 0.18),
+        0 1px 3px rgba(0, 0, 0, 0.24),
+        inset 0 1px 0.8px rgba(196, 224, 255, 0.36),
+        inset 0 -0.8px 1px rgba(120, 175, 245, 0.14);
+
+      --text: #f1f3f8;
+      --muted: #8a93a6;
+      --placeholder: #5c6478;
+      /* Soft glacier blue in dark mode */
+      --accent: #7db4f5;
+      --accent-text: #a2cbf8;
+      --accent-focus-ring: rgba(135, 185, 248, 0.22);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.18);
+      --amber: #fbbf24;
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: var(--vvh);
+      overflow: hidden;
+      background: var(--bg);
+      background-image: var(--bg-grad);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Ultra-subtle optical light field for realistic crystal refraction without looking colorful */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .ambient-bg::before,
+    .ambient-bg::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+    }
+    .ambient-bg::before {
+      width: 85vw;
+      height: 55vw;
+      top: -12vw;
+      left: -10vw;
+      background: radial-gradient(circle, var(--refract-glow-1) 0%, transparent 70%);
+    }
+    .ambient-bg::after {
+      width: 85vw;
+      height: 60vw;
+      bottom: -14vw;
+      right: -12vw;
+      background: radial-gradient(circle, var(--refract-glow-2) 0%, transparent 72%);
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      height: var(--vvh);
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    /* Ultra-minimal Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px 6px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex-shrink: 0;
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+    .dot.ok { background: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
+    .dot.warn { background: var(--amber); }
+    .dot.err { background: var(--red); }
+
+    .title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-inline {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--lg-fill);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border: 0.5px solid var(--lg-edge);
+      box-shadow: var(--lg-pill-shadow);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      flex-shrink: 0;
+    }
+    .icon-btn:active { transform: scale(0.9); }
+    .icon-btn svg { width: 16px; height: 16px; }
+
+    /* Center Card Views (Pair / Offline) */
+    .center-view {
+      flex: 1;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .center-view.active {
+      display: flex;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 360px;
+      border-radius: 28px;
+      padding: 28px 22px 24px;
+      text-align: center;
+      background: var(--lg-fill);
+      backdrop-filter: blur(30px) saturate(170%);
+      -webkit-backdrop-filter: blur(30px) saturate(170%);
+      border: 0.5px solid var(--lg-edge);
+      box-shadow: var(--lg-shadow);
+    }
+
+    .card-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 15px;
+      margin: 0 auto 16px;
+      display: block;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.1);
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .card p {
+      margin: 0 0 22px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 15px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.96); opacity: 0.88; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .btn-accept {
+      background: var(--green);
+      color: #ffffff;
+    }
+    .btn-danger-soft {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+    .btn-ghost {
+      background: var(--lg-fill);
+      color: var(--text);
+      border: 0.5px solid var(--lg-edge);
+      box-shadow: var(--lg-pill-shadow);
+    }
+
+    /* Minimalist Liquid Glass Pad View */
+    .pad-view {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      min-height: 0;
+      padding: 6px 16px 16px;
+    }
+    .pad-view.active {
+      display: flex;
+    }
+
+    /* Left & Right Enlarged Liquid Glass Pills (No Dots!) */
+    .mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 2px 0 14px;
+      flex-shrink: 0;
+    }
+
+    .glass-pill {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: var(--lg-fill);
+      backdrop-filter: blur(26px) saturate(175%);
+      -webkit-backdrop-filter: blur(26px) saturate(175%);
+      border: 0.5px solid var(--lg-edge);
+      box-shadow: var(--lg-pill-shadow);
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      transform: translateZ(0) scale(1);
+      transition:
+        transform 0.36s cubic-bezier(0.32, 1.5, 0.58, 1),
+        background 0.24s ease,
+        box-shadow 0.24s ease,
+        color 0.2s ease;
+    }
+
+    /* Subtle top edge optical sheen */
+    .glass-pill::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.34) 0%,
+        rgba(255, 255, 255, 0.0) 42%
+      );
+      pointer-events: none;
+    }
+    [data-theme="dark"] .glass-pill::before {
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.14) 0%,
+        rgba(255, 255, 255, 0.0) 42%
+      );
+    }
+
+    /* Optical refraction shimmer sweep on tap */
+    .glass-pill::after {
+      content: "";
+      position: absolute;
+      top: -35%;
+      left: -65%;
+      width: 50%;
+      height: 170%;
+      background: linear-gradient(
+        108deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.5) 50%,
+        transparent 100%
+      );
+      transform: skewX(-18deg) translateX(0);
+      opacity: 0;
+      pointer-events: none;
+    }
+    [data-theme="dark"] .glass-pill::after {
+      background: linear-gradient(
+        108deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.22) 50%,
+        transparent 100%
+      );
+    }
+    .glass-pill.gleam::after {
+      animation: liquidSweep 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes liquidSweep {
+      0%   { transform: skewX(-18deg) translateX(0); opacity: 0; }
+      25%  { opacity: 0.9; }
+      100% { transform: skewX(-18deg) translateX(360%); opacity: 0; }
+    }
+
+    .glass-pill.on {
+      background: var(--lg-fill-active);
+      color: var(--accent-text);
+      font-weight: 600;
+      box-shadow: var(--lg-pill-shadow-active);
+    }
+
+    /* Apple Liquid Glass elastic stretch-compress press */
+    .glass-pill:active,
+    .glass-pill.pressing {
+      transform: translateZ(0) scale(1.045, 0.945);
+    }
+
+    /* Crystal-Clear Liquid Glass Typing Box */
+    .editor-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .glass-editor-shell {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      border-radius: 28px;
+      background: var(--lg-fill);
+      backdrop-filter: blur(34px) saturate(180%);
+      -webkit-backdrop-filter: blur(34px) saturate(180%);
+      border: 0.5px solid var(--lg-edge);
+      box-shadow: var(--lg-shadow);
+      overflow: hidden;
+      transition: box-shadow 0.26s ease;
+    }
+
+    /* Ultra-delicate top curved crystal rim refraction */
+    .glass-editor-shell::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(
+        175deg,
+        rgba(255, 255, 255, 0.28) 0%,
+        rgba(255, 255, 255, 0.03) 18%,
+        transparent 45%,
+        rgba(255, 255, 255, 0.08) 100%
+      );
+      pointer-events: none;
+      z-index: 1;
+    }
+    [data-theme="dark"] .glass-editor-shell::before {
+      background: linear-gradient(
+        175deg,
+        rgba(255, 255, 255, 0.11) 0%,
+        rgba(255, 255, 255, 0.015) 20%,
+        transparent 48%,
+        rgba(255, 255, 255, 0.03) 100%
+      );
+    }
+
+    .glass-editor-shell:focus-within {
+      box-shadow:
+        var(--lg-shadow),
+        0 0 0 1.5px var(--accent-focus-ring);
+    }
+
+    .glass-editor-shell.inactive-pc {
+      opacity: 0.86;
+    }
+
+    .inactive-hint {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      z-index: 3;
+      pointer-events: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--amber);
+      background: var(--lg-fill);
+      backdrop-filter: blur(22px) saturate(170%);
+      -webkit-backdrop-filter: blur(22px) saturate(170%);
+      border: 0.5px solid rgba(245, 158, 11, 0.35);
+      box-shadow: var(--lg-pill-shadow);
+      opacity: 0;
+      transform: translateY(6px) scale(0.96);
+      transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .inactive-hint.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .inactive-hint.nudge {
+      animation: hintNudge 0.32s ease;
+    }
+    @keyframes hintNudge {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    #inputBox {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      width: 100%;
+      resize: none;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 20px 20px;
+      font-size: 18px;
+      line-height: 1.65;
+      outline: none;
+      -webkit-appearance: none;
+    }
+    #inputBox::placeholder {
+      color: var(--placeholder);
+      font-size: 15.5px;
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(env(safe-area-inset-top) + 52px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-6px) scale(0.96);
+      background: var(--lg-fill);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 0.5px solid var(--lg-edge);
+      color: var(--text);
+      padding: 7px 15px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: var(--lg-pill-shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 99;
+      max-width: 88vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div id="statusDot" class="dot"></div>
+        <div id="pcTitle" class="title">互联键盘</div>
+        <div id="statusSub" class="status-inline"></div>
+      </div>
+      <button id="themeBtn" class="icon-btn" aria-label="切换深浅色模式" title="切换深浅色模式"></button>
+    </div>
+
+    <!-- 1. Pairing Request Card -->
+    <div id="pairView" class="center-view">
+      <div class="card">
+        <img class="card-icon" src="/icon.png" alt="互联键盘" />
+        <h2>互联键盘配对请求</h2>
+        <p id="pairDesc">接受后，在电脑关机或主动断开前，你都可以随时用微信输入法直接向电脑光标打字和回车。</p>
+        <div class="btn-stack">
+          <button id="acceptBtn" class="btn btn-accept">接受连接</button>
+          <button id="rejectBtn" class="btn btn-danger-soft">本次拒绝</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Disconnected / Rejected Card -->
+    <div id="offlineView" class="center-view">
+      <div class="card">
+        <img class="card-icon" src="/icon.png" alt="互联键盘" />
+        <h2 id="offlineTitle">未连接到电脑</h2>
+        <p id="offlineDesc">点下方按钮向电脑发起重连请求，或在电脑按 Ctrl+Alt+K 再次推送配对。</p>
+        <div class="btn-stack">
+          <button id="reconnectBtn" class="btn btn-primary">向电脑请求重新连接</button>
+          <button id="refreshBtn" class="btn btn-ghost">刷新状态</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Ultra-Minimal Apple Liquid Glass Typing Pad -->
+    <div id="padView" class="pad-view">
+      <div class="mode-bar">
+        <button id="modeLiveChip" class="glass-pill on" type="button">选词实时上屏</button>
+        <button id="enterModeChip" class="glass-pill on" type="button">回车：发送</button>
+      </div>
+      <div class="editor-wrap">
+        <div id="editorShell" class="glass-editor-shell">
+          <textarea
+            id="inputBox"
+            placeholder="点此开始打字..."
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            enterkeyhint="send"
+          ></textarea>
+          <div id="inactiveHint" class="inactive-hint">电脑端输入框未激活</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    // ---------------- Theme ----------------
+    const SUN_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
+    const MOON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+
+    const sysDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    let savedTheme = localStorage.getItem("pib_theme");
+
+    function applyTheme() {
+      const theme = savedTheme || (sysDarkQuery.matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+      $("themeBtn").innerHTML = theme === "dark" ? SUN_SVG : MOON_SVG;
+      $("metaThemeColor").setAttribute("content", theme === "dark" ? "#0a0b0f" : "#f5f6f9");
+    }
+    applyTheme();
+
+    sysDarkQuery.addEventListener("change", () => {
+      if (!savedTheme) applyTheme();
+    });
+
+    $("themeBtn").addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      savedTheme = current === "dark" ? "light" : "dark";
+      localStorage.setItem("pib_theme", savedTheme);
+      applyTheme();
+    });
+
+    // ---------------- Liquid Glass tactile interaction ----------------
+    function bindLiquidGlassPress(el) {
+      el.addEventListener("pointerdown", () => el.classList.add("pressing"));
+      const release = () => el.classList.remove("pressing");
+      el.addEventListener("pointerup", release);
+      el.addEventListener("pointercancel", release);
+      el.addEventListener("pointerleave", release);
+    }
+    function triggerGleam(el) {
+      el.classList.remove("gleam");
+      void el.offsetWidth;
+      el.classList.add("gleam");
+    }
+    bindLiquidGlassPress($("modeLiveChip"));
+    bindLiquidGlassPress($("enterModeChip"));
+
+    // ---------------- Viewport fit above iOS keyboard ----------------
+    function syncViewportHeight() {
+      const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      document.documentElement.style.setProperty("--vvh", `${Math.round(h)}px`);
+      window.scrollTo(0, 0);
+    }
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", syncViewportHeight);
+      window.visualViewport.addEventListener("scroll", syncViewportHeight);
+    }
+    window.addEventListener("resize", syncViewportHeight);
+    syncViewportHeight();
+
+    // ---------------- Preferences & Session ----------------
+    let liveSyncMode = localStorage.getItem("pib_live_sync") !== "false";
+    let enterAsSend = localStorage.getItem("pib_enter_send") !== "false";
+    let sessionToken = localStorage.getItem("pib_session_token") || "";
+    let pcName = "互联键盘";
+
+    const params = new URLSearchParams(location.search);
+    const urlPairToken = params.get("token") || "";
+    const urlSessionToken = params.get("session") || "";
+    if (urlSessionToken) {
+      sessionToken = urlSessionToken;
+      localStorage.setItem("pib_session_token", sessionToken);
+    }
+
+    let ws = null;
+    let wsConnected = false;
+    let reconnectTimer = null;
+    let pingTimer = null;
+
+    let isComposing = false;
+    let lastSynced = "";
+    let lastCommittedSynced = "";
+    let lastPhoneEditTs = 0;
+    let syncTimer = null;
+    let pcInputActive = false;
+    let lastActiveFocusKey = "";
+
+    function nudgeInactiveHint() {
+      const el = $("inactiveHint");
+      el.classList.remove("nudge");
+      void el.offsetWidth;
+      el.classList.add("nudge");
+    }
+
+    function applyPcFocusState(active, focusKey = "", pcText = undefined, forceSync = false) {
+      const prevActive = pcInputActive;
+      pcInputActive = !!active;
+
+      const shell = $("editorShell");
+      const hint = $("inactiveHint");
+      const box = $("inputBox");
+
+      if (pcInputActive) {
+        const focusSwitched = Boolean(focusKey && lastActiveFocusKey && focusKey !== lastActiveFocusKey);
+        const justActivated = !prevActive;
+        const phoneQuiet = (Date.now() - lastPhoneEditTs) > 750;
+
+        if (focusKey) {
+          lastActiveFocusKey = focusKey;
+        }
+
+        // Pull existing PC input text seamlessly when entering/switching inputs or when user typed on PC
+        if (!isComposing && typeof pcText === "string") {
+          if (forceSync || focusSwitched || justActivated || (phoneQuiet && pcText !== lastSynced)) {
+            box.value = pcText;
+            lastSynced = pcText;
+            lastCommittedSynced = pcText;
+            try {
+              const end = box.value.length;
+              box.setSelectionRange(end, end);
+            } catch {}
+          }
+        } else if (focusSwitched) {
+          box.value = "";
+          lastSynced = "";
+          lastCommittedSynced = "";
+        }
+
+        box.placeholder = "点此开始打字...";
+        shell.classList.remove("inactive-pc");
+        hint.classList.remove("show");
+        if (wsConnected) {
+          setHeader("ok", "互联键盘", pcName);
+        }
+      } else {
+        // Freeze exact already-synced text WITHOUT setting readOnly
+        // (iOS Safari refuses to summon the soft keyboard reliably after toggling readOnly)
+        isComposing = false;
+        clearTimeout(syncTimer);
+        if (box.value !== lastSynced) {
+          box.value = lastSynced;
+        }
+        box.placeholder = "电脑端输入框未激活，请先点击电脑输入位置...";
+        shell.classList.add("inactive-pc");
+        hint.classList.add("show");
+        if (prevActive) {
+          nudgeInactiveHint();
+        }
+        if (wsConnected) {
+          setHeader("warn", "互联键盘", "输入框未激活");
+        }
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 1600);
+    }
+
+    function setHeader(dotClass, title, sub = "") {
+      $("statusDot").className = "dot " + dotClass;
+      $("pcTitle").textContent = title;
+      $("statusSub").textContent = sub ? `· ${sub}` : "";
+    }
+
+    function showView(name) {
+      $("pairView").classList.toggle("active", name === "pair");
+      $("offlineView").classList.toggle("active", name === "offline");
+      $("padView").classList.toggle("active", name === "pad");
+    }
+
+    function updateModeChips() {
+      $("modeLiveChip").textContent = liveSyncMode ? "选词实时上屏" : "整句回车发送";
+      $("modeLiveChip").classList.toggle("on", liveSyncMode);
+      $("enterModeChip").textContent = enterAsSend ? "回车：发送" : "回车：换行";
+      $("enterModeChip").classList.toggle("on", enterAsSend);
+      $("inputBox").setAttribute("enterkeyhint", enterAsSend ? "send" : "enter");
+    }
+    updateModeChips();
+
+    $("modeLiveChip").addEventListener("click", () => {
+      liveSyncMode = !liveSyncMode;
+      localStorage.setItem("pib_live_sync", String(liveSyncMode));
+      lastSynced = $("inputBox").value;
+      updateModeChips();
+      triggerGleam($("modeLiveChip"));
+      $("inputBox").focus();
+    });
+
+    $("enterModeChip").addEventListener("click", () => {
+      enterAsSend = !enterAsSend;
+      localStorage.setItem("pib_enter_send", String(enterAsSend));
+      updateModeChips();
+      triggerGleam($("enterModeChip"));
+      $("inputBox").focus();
+    });
+
+    function wsSend(payload) {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify(payload));
+        return true;
+      }
+      showToast("正在重连电脑...");
+      connectWS();
+      return false;
+    }
+
+    function toCodePoints(str) {
+      return Array.from(str);
+    }
+
+    function syncStringDelta(prevStr, nextStr) {
+      if (!pcInputActive) return false;
+      lastPhoneEditTs = Date.now();
+      const a = toCodePoints(prevStr);
+      const b = toCodePoints(nextStr);
+      let lcp = 0;
+      const minLen = Math.min(a.length, b.length);
+      while (lcp < minLen && a[lcp] === b[lcp]) lcp++;
+
+      const delCount = a.length - lcp;
+      const insText = b.slice(lcp).join("");
+
+      let ok = true;
+      if (delCount > 0) {
+        ok = wsSend({ type: "backspace", count: delCount }) && ok;
+      }
+      if (insText) {
+        ok = wsSend({ type: "text", text: insText, newline_as_shift_enter: true }) && ok;
+      }
+      return ok;
+    }
+
+    function syncLiveDiff() {
+      if (!liveSyncMode || !wsConnected || isComposing) return;
+      const box = $("inputBox");
+      if (!pcInputActive) {
+        if (box.value !== lastSynced) box.value = lastSynced;
+        nudgeInactiveHint();
+        return;
+      }
+      const val = box.value;
+
+      if (val.includes("\n")) {
+        const parts = val.split("\n");
+        const beforeNl = parts[0];
+        lastCommittedSynced = lastSynced;
+        syncStringDelta(lastSynced, beforeNl);
+        wsSend({ type: "enter", shift: !enterAsSend });
+        const rest = parts.slice(1).join("\n");
+        box.value = rest;
+        lastSynced = "";
+        lastCommittedSynced = "";
+        if (rest) {
+          syncStringDelta("", rest);
+          lastSynced = rest;
+          lastCommittedSynced = rest;
+        }
+        return;
+      }
+
+      if (val === lastSynced) return;
+      lastCommittedSynced = lastSynced;
+      syncStringDelta(lastSynced, val);
+      lastSynced = val;
+    }
+
+    const inputBox = $("inputBox");
+
+    inputBox.addEventListener("beforeinput", (e) => {
+      if (!pcInputActive) {
+        e.preventDefault();
+        nudgeInactiveHint();
+      }
+    });
+
+    inputBox.addEventListener("compositionstart", () => {
+      if (!pcInputActive) {
+        nudgeInactiveHint();
+        return;
+      }
+      isComposing = true;
+    });
+
+    inputBox.addEventListener("compositionend", () => {
+      isComposing = false;
+      if (!pcInputActive) {
+        inputBox.value = lastSynced;
+        nudgeInactiveHint();
+        return;
+      }
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(syncLiveDiff, 10);
+    });
+
+    inputBox.addEventListener("input", (e) => {
+      if (!pcInputActive) {
+        if (inputBox.value !== lastSynced) {
+          inputBox.value = lastSynced;
+        }
+        nudgeInactiveHint();
+        return;
+      }
+      if (e.isComposing || isComposing) return;
+      if (liveSyncMode) {
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(syncLiveDiff, 10);
+      } else if (inputBox.value.includes("\n")) {
+        const textToSend = inputBox.value.replace(/\n+$/, "");
+        lastCommittedSynced = "";
+        wsSend({
+          type: "send_line",
+          text: textToSend,
+          press_enter: true,
+          shift_enter: !enterAsSend,
+        });
+        inputBox.value = "";
+        lastSynced = "";
+      }
+    });
+
+    inputBox.addEventListener("keydown", (e) => {
+      if (!pcInputActive) {
+        e.preventDefault();
+        nudgeInactiveHint();
+        return;
+      }
+      lastPhoneEditTs = Date.now();
+      if (e.isComposing || isComposing) return;
+      if (e.key === "Backspace" && inputBox.value.length === 0) {
+        e.preventDefault();
+        wsSend({ type: "backspace", count: 1 });
+      } else if (e.key === "Enter" && inputBox.value.length === 0) {
+        e.preventDefault();
+        wsSend({ type: "enter", shift: !enterAsSend });
+      }
+    });
+
+    // ---------------- WebSocket ----------------
+    function connectWS() {
+      if (!sessionToken) {
+        showOffline("未连接到电脑", "点下方按钮向电脑请求连接，或在电脑按 Ctrl+Alt+K 发起配对。");
+        return;
+      }
+      clearTimeout(reconnectTimer);
+      if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
+        return;
+      }
+
+      const proto = location.protocol === "https:" ? "wss:" : "ws:";
+      const wsUrl = `${proto}//${location.host}/ws?session=${encodeURIComponent(sessionToken)}`;
+      ws = new WebSocket(wsUrl);
+
+      ws.onopen = () => {
+        wsConnected = true;
+        setHeader("ok", "互联键盘", pcName);
+        showView("pad");
+        clearInterval(pingTimer);
+        pingTimer = setInterval(() => {
+          if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ type: "ping" }));
+          }
+        }, 20000);
+      };
+
+      ws.onmessage = (ev) => {
+        try {
+          const data = JSON.parse(ev.data);
+          if (data.type === "ready") {
+            if (data.pc_name) pcName = data.pc_name;
+            applyPcFocusState(Boolean(data.input_active), data.focus_key || "", data.pc_text, true);
+          } else if (data.type === "input_focus") {
+            applyPcFocusState(Boolean(data.active), data.focus_key || "", data.pc_text, Boolean(data.force_sync));
+          } else if (data.type === "input_rejected") {
+            // Roll back any uninjected tail so phone matches PC 1:1
+            lastSynced = lastCommittedSynced;
+            inputBox.value = lastSynced;
+            applyPcFocusState(false, "");
+          } else if (data.type === "disconnected" || data.type === "unauthorized") {
+            wsConnected = false;
+            sessionToken = "";
+            localStorage.removeItem("pib_session_token");
+            showOffline("连接已断开", data.reason || "电脑端已断开连接，需要时可随时重新请求连接。");
+          }
+        } catch {}
+      };
+
+      ws.onclose = (ev) => {
+        wsConnected = false;
+        clearInterval(pingTimer);
+        if (ev.code === 4001) {
+          sessionToken = "";
+          localStorage.removeItem("pib_session_token");
+          showOffline("连接已断开", "电脑端已断开连接或已重启，点下方按钮即可重新请求连接。");
+          return;
+        }
+        if (sessionToken) {
+          setHeader("warn", "互联键盘", "重连中");
+          reconnectTimer = setTimeout(connectWS, 1500);
+        }
+      };
+    }
+
+    function showOffline(title, desc) {
+      $("offlineTitle").textContent = title;
+      $("offlineDesc").textContent = desc;
+      setHeader("err", "互联键盘", "未连接");
+      showView("offline");
+    }
+
+    $("acceptBtn").addEventListener("click", async () => {
+      $("acceptBtn").disabled = true;
+      try {
+        const res = await fetch("/api/pair/accept", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token: urlPairToken }),
+        });
+        const data = await res.json();
+        if (data.ok && data.session_token) {
+          sessionToken = data.session_token;
+          localStorage.setItem("pib_session_token", sessionToken);
+          history.replaceState({}, "", "/pad");
+          connectWS();
+          setTimeout(() => inputBox.focus(), 120);
+        } else {
+          showOffline("配对请求已过期", data.reason || "请点下方按钮向电脑重新请求连接。");
+        }
+      } catch {
+        showToast("无法联系到电脑，请检查网络或热点");
+      } finally {
+        $("acceptBtn").disabled = false;
+      }
+    });
+
+    $("rejectBtn").addEventListener("click", async () => {
+      try {
+        await fetch("/api/pair/reject", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token: urlPairToken }),
+        });
+      } catch {}
+      history.replaceState({}, "", "/pad");
+      showOffline(
+        "已拒绝本次配对",
+        "电脑不会再打扰你。稍后想用手机打字时，点下方按钮向电脑申请连接，或在电脑按 Ctrl+Alt+K 再次推送。"
+      );
+    });
+
+    $("reconnectBtn").addEventListener("click", async () => {
+      const btn = $("reconnectBtn");
+      btn.disabled = true;
+      btn.textContent = "等待电脑屏幕确认...";
+      setHeader("warn", "互联键盘", "等待确认");
+      try {
+        const res = await fetch("/api/reconnect/request", { method: "POST" });
+        const data = await res.json();
+        if (data.ok && data.session_token) {
+          sessionToken = data.session_token;
+          localStorage.setItem("pib_session_token", sessionToken);
+          connectWS();
+          setTimeout(() => inputBox.focus(), 120);
+        } else {
+          showToast(data.reason || "连接未通过");
+          setHeader("err", "互联键盘", "未连接");
+        }
+      } catch {
+        showToast("连不上电脑，请确认同网络或开启跨网模式");
+        setHeader("err", "互联键盘", "无法连接");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "向电脑请求重新连接";
+      }
+    });
+
+    $("refreshBtn").addEventListener("click", init);
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        syncViewportHeight();
+        if (sessionToken) {
+          if (!ws || ws.readyState !== WebSocket.OPEN) {
+            connectWS();
+          } else {
+            ws.send(JSON.stringify({ type: "sync_request" }));
+          }
+        }
+      }
+    });
+
+    async function init() {
+      try {
+        const q = new URLSearchParams();
+        if (urlPairToken) q.set("token", urlPairToken);
+        if (sessionToken) q.set("session", sessionToken);
+        const res = await fetch(`/api/status?${q.toString()}`);
+        const st = await res.json();
+        pcName = st.pc_name || "电脑";
+
+        if (st.session_valid) {
+          if (location.pathname !== "/pad" || location.search) {
+            history.replaceState({}, "", "/pad");
+          }
+          connectWS();
+          return;
+        }
+
+        if (urlPairToken && st.pair_valid) {
+          setHeader("warn", "互联键盘", "等待配对");
+          $("pairDesc").textContent = `电脑「${pcName}」请求建立键盘直连。接受后直到电脑关机或手动断开前，随时点开都能直接打字。`;
+          showView("pair");
+          return;
+        }
+
+        if (st.state === "REJECTED") {
+          showOffline("上次配对已拒绝", "想用手机打字时，随时点下方按钮向电脑重新申请连接。");
+        } else if (st.state === "DISCONNECTED") {
+          showOffline("连接已断开", "电脑端已断开本次连接，需要时点下方按钮即可重连。");
+        } else {
+          showOffline("尚未配对", "点下方按钮向电脑请求连接，或点击 Bark 通知 / 扫描二维码配对。");
+        }
+      } catch {
+        showOffline("连不上电脑", "请确认电脑端「互联键盘」正在运行，且处于同一 Wi-Fi / 热点或已开启跨网模式。");
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

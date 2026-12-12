@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>互联键盘</title>
+  <link rel="icon" href="/icon.png" />
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --surface: #ffffff;
+      --surface-2: #eef0f4;
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.14);
+      --text: #111827;
+      --muted: #6b7280;
+      --accent: #5b97e2;
+      --accent-soft: rgba(91, 151, 226, 0.12);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.12);
+      --shadow: 0 6px 24px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0d0e12;
+      --surface: #161820;
+      --surface-2: #222531;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #7db4f5;
+      --accent-soft: rgba(125, 180, 245, 0.15);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.16);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.16);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.15);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 18px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Microsoft YaHei UI", sans-serif;
+      transition: background 0.2s, color 0.2s;
+      user-select: none;
+    }
+
+    .wrap {
+      max-width: 440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 2px 4px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .app-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      object-fit: cover;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .header .sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .icon-btn:hover { border-color: var(--border-strong); }
+    .icon-btn svg { width: 16px; height: 16px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .badge-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex-shrink: 0;
+    }
+    .badge-dot.CONNECTED { background: var(--green); box-shadow: 0 0 0 4px var(--green-soft); }
+    .badge-dot.PENDING_PAIR { background: var(--amber); box-shadow: 0 0 0 4px var(--amber-soft); }
+    .badge-dot.REJECTED { background: var(--red); box-shadow: 0 0 0 4px var(--red-soft); }
+    .badge-dot.IDLE { background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+
+    .status-text {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .status-note {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 12px;
+      user-select: text;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 13px;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.08s;
+      white-space: nowrap;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn.grow { flex: 1; }
+    .btn.primary {
+      background: var(--accent);
+      border-color: transparent;
+      color: #ffffff;
+    }
+    .btn.danger {
+      background: var(--red-soft);
+      border-color: transparent;
+      color: var(--red);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    input[type="text"], select {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 13px;
+      outline: none;
+    }
+    input[type="text"]:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .switch {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      display: inline-block;
+      cursor: pointer;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+    .slider:before {
+      content: "";
+      position: absolute;
+      height: 16px;
+      width: 16px;
+      left: 2px;
+      top: 2px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      transition: 0.2s;
+    }
+    .switch input:checked + .slider {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .switch input:checked + .slider:before {
+      transform: translateX(18px);
+    }
+
+    .qr-area {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .qr-box {
+      width: 118px;
+      height: 118px;
+      border-radius: 12px;
+      background: #ffffff;
+      padding: 6px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qr-box img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    .qr-info {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .url-box {
+      font-size: 11.5px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 7px 9px;
+      border-radius: 9px;
+      word-break: break-all;
+      cursor: pointer;
+      user-select: text;
+      line-height: 1.4;
+    }
+
+    .pill-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green);
+    }
+    .pill-tag.warn {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .foot {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      padding: 2px 6px 4px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.18s;
+      z-index: 99;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="header-left">
+        <img class="app-icon" src="/icon.png" alt="" />
+        <div>
+          <h1>互联键盘</h1>
+          <div id="pcNameSub" class="sub">跨屏输入控制面板</div>
+        </div>
+      </div>
+      <button id="themeBtn" class="icon-btn" title="切换浅色/深色模式"></button>
+    </div>
+
+    <!-- Status Card -->
+    <div class="card">
+      <div class="card-title">
+        <span>连接状态</span>
+        <span style="font-weight:500;">快捷键 Ctrl + Alt + K</span>
+      </div>
+      <div class="status-row">
+        <div id="stDot" class="badge-dot"></div>
+        <div id="stTitle" class="status-text">加载中...</div>
+      </div>
+      <div id="stNote" class="status-note">正在读取服务状态</div>
+      <div class="btn-row">
+        <button id="btnPair" class="btn primary grow">推送配对 / 召唤手机</button>
+        <button id="btnDisconnect" class="btn danger">断开连接</button>
+      </div>
+    </div>
+
+    <!-- Network & QR Card -->
+    <div class="card">
+      <div class="card-title">
+        <span>网络与扫码直连</span>
+        <span id="fwTag" class="pill-tag">检测防火墙...</span>
+      </div>
+      <div class="input-row">
+        <select id="ifaceSelect"></select>
+        <button id="btnRefreshIface" class="btn">刷新</button>
+      </div>
+      <div class="btn-row">
+        <button id="btnTunnel" class="btn grow">开启跨网模式 (5G直连)</button>
+        <button id="btnFirewall" class="btn">放行防火墙</button>
+      </div>
+      <div class="qr-area">
+        <div class="qr-box">
+          <img id="qrImg" alt="配对二维码" />
+        </div>
+        <div class="qr-info">
+          <div style="font-size:12px;color:var(--muted);">iPhone 扫码即可配对或直达打字板（点击下方链接可复制）：</div>
+          <div id="urlBox" class="url-box" title="点击复制">-</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bark & Startup Card -->
+    <div class="card">
+      <div class="card-title">
+        <span>Bark 推送与自启动</span>
+      </div>
+      <div class="input-row">
+        <input id="barkInput" type="text" placeholder="粘贴 iPhone Bark 推送地址（红底小狗 App）" />
+        <button id="btnSaveBark" class="btn primary">保存并推送</button>
+      </div>
+      <div class="toggle-list">
+        <label class="toggle-item">
+          <span>启动时自动推送配对通知</span>
+          <span class="switch">
+            <input id="chkAutoPush" type="checkbox" />
+            <span class="slider"></span>
+          </span>
+        </label>
+        <label class="toggle-item">
+          <span>Windows 开机自动启动</span>
+          <span class="switch">
+            <input id="chkAutoStart" type="checkbox" />
+            <span class="slider"></span>
+          </span>
+        </label>
+      </div>
+    </div>
+
+    <div class="foot">关闭此窗口后服务仍在右下角托盘静默运行 · 随时可右键托盘重开或退出</div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    const SUN_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
+    const MOON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+
+    const sysDark = window.matchMedia("(prefers-color-scheme: dark)");
+    let savedTheme = localStorage.getItem("pib_panel_theme");
+    function applyTheme() {
+      const theme = savedTheme || (sysDark.matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+      $("themeBtn").innerHTML = theme === "dark" ? SUN_SVG : MOON_SVG;
+    }
+    applyTheme();
+    sysDark.addEventListener("change", () => { if (!savedTheme) applyTheme(); });
+    $("themeBtn").addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      savedTheme = cur === "dark" ? "light" : "dark";
+      localStorage.setItem("pib_panel_theme", savedTheme);
+      applyTheme();
+    });
+
+    let toastTimer = null;
+    function toast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    const stateNames = {
+      IDLE: "待机中（等待配对）",
+      PENDING_PAIR: "等待手机确认配对",
+      CONNECTED: "已连接（手机可随时打字）",
+      REJECTED: "上次配对已被拒绝",
+      DISCONNECTED: "已断开连接",
+    };
+
+    let lastQrUrl = "";
+    let barkDirty = false;
+    $("barkInput").addEventListener("input", () => { barkDirty = true; });
+
+    async function api(path, method = "GET", body = null) {
+      const opts = { method, headers: {} };
+      if (body !== null) {
+        opts.headers["Content-Type"] = "application/json";
+        opts.body = JSON.stringify(body);
+      }
+      const res = await fetch(path, opts);
+      return await res.json();
+    }
+
+    async function refresh(forceIfaces = false) {
+      try {
+        const d = await api(`/api/admin/state${forceIfaces ? "?refresh_ifaces=1" : ""}`);
+        $("pcNameSub").textContent = d.pc_name;
+        $("stDot").className = "badge-dot " + d.state;
+        $("stTitle").textContent = stateNames[d.state] || d.state;
+        $("stNote").textContent = d.note || "";
+
+        if (!barkDirty) {
+          $("barkInput").value = d.bark_url || "";
+        }
+        $("chkAutoPush").checked = !!d.auto_push_on_start;
+        $("chkAutoStart").checked = !!d.autostart;
+
+        $("fwTag").textContent = d.firewall_ok ? "防火墙已放行" : "防火墙未放行";
+        $("fwTag").className = d.firewall_ok ? "pill-tag" : "pill-tag warn";
+
+        $("btnTunnel").textContent = d.tunnel_active
+          ? "关闭跨网模式（切回局域网）"
+          : "开启跨网模式 (5G直连)";
+
+        const sel = $("ifaceSelect");
+        const prevVal = sel.value;
+        if (forceIfaces || sel.options.length === 0) {
+          sel.innerHTML = "";
+          for (const item of d.interfaces || []) {
+            const opt = document.createElement("option");
+            opt.value = item.ip;
+            opt.textContent = `${item.name} (${item.ip})`;
+            sel.appendChild(opt);
+          }
+          sel.value = d.preferred_ip || prevVal;
+        }
+
+        $("urlBox").textContent = d.pair_url;
+        if (d.pair_url !== lastQrUrl) {
+          lastQrUrl = d.pair_url;
+          $("qrImg").src = `/api/admin/qr.png?t=${Date.now()}`;
+        }
+      } catch (e) {
+        $("stTitle").textContent = "服务未响应";
+      }
+    }
+
+    $("urlBox").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText($("urlBox").textContent);
+        toast("已复制连接地址");
+      } catch {
+        toast("复制失败，请手动选中复制");
+      }
+    });
+
+    $("btnPair").addEventListener("click", async () => {
+      $("btnPair").disabled = true;
+      const res = await api("/api/admin/pair", "POST", { reason: "电脑主动发起配对" });
+      toast(res.message || "已发起配对");
+      $("btnPair").disabled = false;
+      refresh();
+    });
+
+    $("btnDisconnect").addEventListener("click", async () => {
+      await api("/api/admin/disconnect", "POST");
+      toast("已手动断开手机连接");
+      refresh();
+    });
+
+    $("btnSaveBark").addEventListener("click", async () => {
+      const bark_url = $("barkInput").value.trim();
+      await api("/api/admin/config", "POST", { bark_url });
+      barkDirty = false;
+      if (bark_url) {
+        const res = await api("/api/admin/pair", "POST", { reason: "Bark 测试配对通知" });
+        toast(res.message || "已保存并发送测试通知");
+      } else {
+        toast("已清空 Bark 地址");
+      }
+      refresh();
+    });
+
+    $("chkAutoPush").addEventListener("change", async () => {
+      await api("/api/admin/config", "POST", { auto_push_on_start: $("chkAutoPush").checked });
+      toast($("chkAutoPush").checked ? "已开启启动自动推送" : "已关闭启动自动推送");
+    });
+
+    $("chkAutoStart").addEventListener("change", async () => {
+      const res = await api("/api/admin/autostart", "POST", { enabled: $("chkAutoStart").checked });
+      toast(res.enabled ? "已开启开机自启动" : "已关闭开机自启动");
+      refresh();
+    });
+
+    $("ifaceSelect").addEventListener("change", async () => {
+      await api("/api/admin/config", "POST", { preferred_ip: $("ifaceSelect").value });
+      toast("已切换网卡");
+      refresh();
+    });
+
+    $("btnRefreshIface").addEventListener("click", () => {
+      refresh(true);
+      toast("已刷新网卡列表");
+    });
+
+    $("btnTunnel").addEventListener("click", async () => {
+      const btn = $("btnTunnel");
+      btn.disabled = true;
+      btn.textContent = "正在切换跨网模式...";
+      const res = await api("/api/admin/tunnel", "POST");
+      toast(res.message || "已切换");
+      btn.disabled = false;
+      refresh();
+    });
+
+    $("btnFirewall").addEventListener("click", async () => {
+      const res = await api("/api/admin/firewall", "POST");
+      toast(res.message || "已触发防火墙设置");
+      setTimeout(() => refresh(), 1500);
+    });
+
+    refresh(true);
+    setInterval(() => refresh(false), 2500);
+  </script>
+</body>
+</html>
